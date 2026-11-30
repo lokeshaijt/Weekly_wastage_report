@@ -37,6 +37,10 @@ From each Transaction Report (Transaction types **PROCESS, WASTAGE, WRITEOFF**; 
 | By Prod Cons Qty (blends) | PROCESS / STOCKOUT flagged *Is By Product Consumption = Y* |
 | Reclaimed Qty (blends) | PROCESS / STOCKIN on work centre *RECLAIM* |
 
+Exports that carry only *Item Id* (no *Item_Name* column) are supported: item names are looked up
+from the other Transaction Reports passed in the same run. Unknown Item Ids (other than products)
+are listed as a warning.
+
 Only the STOCKOUT leg of WASTAGE / WRITEOFF is used (the STOCKIN leg is the same quantity moving
 into the wastage warehouse). STOCKIN is needed only for Reclaimed Qty.
 

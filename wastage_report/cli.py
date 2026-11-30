@@ -56,8 +56,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     print(f"wastage_report {__version__}")
-    hist, hmeta = parse(a.history)
-    cur, cmeta = parse(a.current)
+    hist, hmeta, ids = parse(a.history)
+    cur, cmeta, ids = parse(a.current, ids)
+    unresolved = ids.get("__unresolved__", {})
+    if unresolved:
+        print(f"WARNING {sum(unresolved.values())} rows with an Item Id not found in any report that has item names: {sorted(unresolved)[:20]}")
     cur_dates = {d for _, d in cur}
     if not cur_dates:
         sys.exit("no rows in --current files")
