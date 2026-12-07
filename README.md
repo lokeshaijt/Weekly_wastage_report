@@ -98,9 +98,12 @@ python -m wastage_report \
 | `--bom` | list oldest first – a later file replaces an FG's BOM from an earlier one |
 | `--unzoned-sheet` | add the *Items without Zone* sheet |
 | `--expand-rows` | open with item rows expanded |
+| `--no-mtd` | leave out the month-to-date block (first week of a month) |
 
 **Each week:** export that week's Transaction Report (Sun–Sat, STOCKOUT + STOCKIN), add it to
-`--current` and run again. When a month closes, export it into the history file (or add the
-month's report to `--history`) and start a new `--current` list.
+`--current` and run again. When a month closes, add that month's weekly reports to `--history`, start a new `--current`
+list with the new week, and use `--no-mtd` until the month-to-date block differs from the week.
+Days of a week that fall in the last summary month (e.g. 30-Nov in the week 30-Nov – 05-Dec) are
+counted in that month's block as well as in the week block.
 
 Input files are never committed (see `.gitignore`).

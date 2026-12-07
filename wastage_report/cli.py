@@ -53,6 +53,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True, help="Output .xlsx")
     ap.add_argument("--unzoned-sheet", action="store_true", help="Add an 'Items without Zone' sheet to fill in")
     ap.add_argument("--expand-rows", action="store_true", help="Open with item rows expanded (default: collapsed to Zone Totals)")
+    ap.add_argument("--no-mtd", action="store_true", help="Leave out the month-to-date block (e.g. in the first week of a month)")
     a = ap.parse_args(argv)
 
     print(f"wastage_report {__version__}")
@@ -86,6 +87,8 @@ def main(argv=None):
                 b[i] += v[i]
     for (nm, d), v in cur.items():
         targets = ([MTD] if (d.year, d.month) == cur_month else []) + ([WEEK] if ws_ <= d <= we_ else [])
+        if (d.year, d.month) in months:             # e.g. a week that starts in the last summary month
+            targets.append(months.index((d.year, d.month)))
         for t in targets:
             for i in range(6):
                 data[nm][t][i] += v[i]
@@ -122,10 +125,11 @@ def main(argv=None):
     periods.append(Period("sum", sum_label))
     periods.append(Period(f"m{n - 1}", mlabel(months[-1]), n - 1))
     mtd_label = f"{dt.date(*cur_month, 1).strftime('%B %Y')} ({dt.date(*cur_month, 1).strftime('%b')} 1 to {last_day.day})"
-    periods.append(Period("mtd", mtd_label, MTD))
+    if not a.no_mtd:
+        periods.append(Period("mtd", mtd_label, MTD))
     wk_label = f"Week {wk} ({wk_dates[0].strftime('%d-%b')} to {we_.strftime('%d-%b-%Y')})"
     periods.append(Period("wk", wk_label, WEEK))
-    tail = f" {dt.date(*months[0], 1).strftime('%b %Y')} to {dt.date(*months[-1], 1).strftime('%b %Y')} + {mtd_label} & {wk_label} - Zone wise"
+    tail = f" {dt.date(*months[0], 1).strftime('%b %Y')} to {dt.date(*months[-1], 1).strftime('%b %Y')} + " + ("" if a.no_mtd else f"{mtd_label} & ") + f"{wk_label} - Zone wise"
 
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
@@ -143,7 +147,7 @@ def main(argv=None):
 
     for s, c in counts.items():
         print(f"{s}: {sum(c.values())} items  " + ", ".join(f"Zone {z}: {k}" for z, k in sorted(c.items())))
-    print(f"summary {mlabel(months[0])} .. {mlabel(months[-1])} | {mtd_label} | {wk_label}")
+    print(f"summary {mlabel(months[0])} .. {mlabel(months[-1])} | " + ("" if a.no_mtd else f"{mtd_label} | ") + wk_label)
     print(f"items without zone: {len(unzoned)}" + (f" -> {[u[2] for u in unzoned][:20]}" if unzoned else ""))
     print(f"items skipped (no category, e.g. spares/tools): {nocat}")
     print(f"saved {a.out}")
